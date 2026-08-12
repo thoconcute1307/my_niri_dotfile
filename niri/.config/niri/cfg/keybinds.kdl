@@ -9,7 +9,7 @@ binds {
     Mod+Shift+ESCAPE                     { show-hotkey-overlay; }
 
     // ─── Applications ───
-    Mod+T                         hotkey-overlay-title="Open Terminal: Alacritty" { spawn "kitty"; }
+    Mod+T                         hotkey-overlay-title="Open Terminal: Alacritty" { spawn "ghostty"; }
     Mod+B                               hotkey-overlay-title="Open Browser: firefox" { spawn "zen-browser"; }
     Mod+V                           {spawn "spotify";}
 

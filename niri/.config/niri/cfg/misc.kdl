@@ -11,8 +11,8 @@
     }
 
     cursor {
-        xcursor-theme "capitaine-cursors"
-        xcursor-size 24
+        xcursor-theme "Bibata-Material-Cloud"
+        xcursor-size 20
     }
 
     blur {
