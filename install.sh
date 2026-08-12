@@ -32,7 +32,6 @@ make_symlink() {
 # ---------------------------------------------------------
 echo "🔤 Đang kiểm tra Font JetBrains Mono..."
 
-# fc-list sẽ liệt kê toàn bộ font, grep sẽ tìm chữ "JetBrainsMono"
 if ! fc-list | grep -qi "JetBrainsMono"; then
     echo "⬇️ Chưa có font JetBrains Mono Nerd Font. Đang tự động cài đặt qua pacman..."
     sudo pacman -S --noconfirm ttf-jetbrains-mono-nerd
@@ -51,9 +50,12 @@ echo "📂 Đang thiết lập cấu hình ~/.config..."
 APPS=("niri" "ghostty" "fastfetch")
 
 for app in "${APPS[@]}"; do
-    # Chú ý đoạn /app/.config/$app này phải khớp với cấu trúc thư mục của bạn
+    # Áp dụng cho cấu trúc lồng thư mục
     make_symlink "$DOTFILES_DIR/$app/.config/$app" "$CONFIG_DIR/$app"
 done
+
+# Liên kết riêng cho cấu hình dạng file lẻ (Starship)
+make_symlink "$DOTFILES_DIR/starship/.config/starship.toml" "$CONFIG_DIR/starship.toml"
 
 # ---------------------------------------------------------
 # 3. Clone và Biên dịch Cursor trực tiếp từ GitHub
