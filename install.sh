@@ -1,4 +1,4 @@
-xorg-xcursorge#!/bin/bash
+#!/bin/bash
 
 # Khai báo đường dẫn gốc
 DOTFILES_DIR="$HOME/my_niri_dotfile"
@@ -28,38 +28,51 @@ make_symlink() {
 }
 
 # ---------------------------------------------------------
-# 1. Liên kết các file cấu hình ứng dụng (~/.config)
+# 1. Kiểm tra và Cài đặt Font chữ (JetBrains Mono Nerd Font)
+# ---------------------------------------------------------
+echo "🔤 Đang kiểm tra Font JetBrains Mono..."
+
+# fc-list sẽ liệt kê toàn bộ font, grep sẽ tìm chữ "JetBrainsMono"
+if ! fc-list | grep -qi "JetBrainsMono"; then
+    echo "⬇️ Chưa có font JetBrains Mono Nerd Font. Đang tự động cài đặt qua pacman..."
+    sudo pacman -S --noconfirm ttf-jetbrains-mono-nerd
+    
+    # Cập nhật lại bộ nhớ cache font của hệ thống
+    fc-cache -fv &> /dev/null
+    echo "✅ Cài đặt Font hoàn tất!"
+else
+    echo "✅ Font JetBrains Mono đã tồn tại, bỏ qua bước tải."
+fi
+
+# ---------------------------------------------------------
+# 2. Liên kết các file cấu hình ứng dụng (~/.config)
 # ---------------------------------------------------------
 echo "📂 Đang thiết lập cấu hình ~/.config..."
 APPS=("niri" "ghostty" "fastfetch")
 
 for app in "${APPS[@]}"; do
+    # Chú ý đoạn /app/.config/$app này phải khớp với cấu trúc thư mục của bạn
     make_symlink "$DOTFILES_DIR/$app/.config/$app" "$CONFIG_DIR/$app"
 done
 
 # ---------------------------------------------------------
-# 2. Clone và Biên dịch Cursor trực tiếp từ GitHub
+# 3. Clone và Biên dịch Cursor trực tiếp từ GitHub
 # ---------------------------------------------------------
 echo "🖱️ Đang kiểm tra Con trỏ chuột (Cursor)..."
 
-# Script sẽ kiểm tra xem máy đã có theme này chưa
 if [ ! -d "$ICONS_DIR/$CURSOR_THEME" ]; then
     echo "⬇️ Chưa có $CURSOR_THEME. Đang tiến hành cài đặt..."
     
-    # Kiểm tra xem máy có lệnh xcursorgen chưa, nếu chưa thì tự động cài
     if ! command -v xcursorgen &> /dev/null; then
         echo "⚠️ Thiếu gói xorg-xcursorgen để biên dịch. Đang tự động cài đặt qua pacman..."
         sudo pacman -S --noconfirm xorg-xcursorgen
     fi
     
-    # Clone thẳng vào thư mục tạm của hệ thống
     git clone https://github.com/SakibShahariar/material-bibata-cursor.git /tmp/material-bibata-cursor
     
-    # Nhảy vào thư mục tạm và chạy lệnh biên dịch bằng fish
     cd /tmp/material-bibata-cursor || exit
     fish scripts/compile_bibata_material.fish
     
-    # Dọn dẹp rác sau khi cài xong
     cd "$DOTFILES_DIR" || exit
     rm -rf /tmp/material-bibata-cursor
     
@@ -69,7 +82,7 @@ else
 fi
 
 # ---------------------------------------------------------
-# 3. Áp dụng Theme hệ thống
+# 4. Áp dụng Theme hệ thống
 # ---------------------------------------------------------
 echo "🎨 Đang áp dụng theme hệ thống..."
 gsettings set org.gnome.desktop.interface cursor-theme "$CURSOR_THEME"
